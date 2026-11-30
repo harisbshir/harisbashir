@@ -25,6 +25,10 @@
 }
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
 html{ -webkit-text-size-adjust:100%; }
+
+/* 🔴 CRITICAL FIX: This forces the hidden attribute to work properly */
+[hidden] { display: none !important; }
+
 body{
   background:var(--bg); color:var(--text);
   font-family:'Inter',system-ui,sans-serif; font-size:16px; line-height:1.65;
@@ -64,62 +68,6 @@ img{ max-width:100%; display:block; }
   overflow:hidden;
   position:relative;
 }
-
-.setup-warning{
-  padding:36px 32px;
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-  overflow-y:auto;
-  height:100%;
-}
-.setup-warning h2{
-  font-size:1.35rem;
-  color:var(--white);
-  margin-bottom:4px;
-}
-.setup-warning p{
-  color:var(--text-2);
-  font-size:.92rem;
-  line-height:1.6;
-}
-.setup-warning ol{
-  padding-left:22px;
-  color:var(--text-2);
-  font-size:.9rem;
-  line-height:1.75;
-}
-.setup-warning ol li{ margin-bottom:6px; }
-.setup-warning code{
-  font-family:'JetBrains Mono',monospace;
-  font-size:.82rem;
-  background:var(--surface);
-  border:1px solid var(--border);
-  padding:2px 7px;
-  border-radius:5px;
-  color:var(--maroon-hi);
-}
-.setup-warning .warn-icon{
-  width:52px; height:52px;
-  border-radius:14px;
-  background:var(--maroon-soft);
-  border:1px solid var(--border-2);
-  display:grid; place-items:center;
-  color:var(--maroon-hi);
-  font-size:1.5rem;
-  margin-bottom:8px;
-}
-.setup-warning .back-link{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  color:var(--maroon-hi);
-  font-weight:600;
-  font-size:.9rem;
-  margin-top:8px;
-  transition:gap .2s;
-}
-.setup-warning .back-link:hover{ gap:10px; }
 
 .welcome{
   padding:40px 32px;
@@ -217,11 +165,6 @@ img{ max-width:100%; display:block; }
   color:var(--white);
   transform:translateY(-1px);
   box-shadow:0 12px 28px var(--maroon-glow);
-}
-.btn-start:disabled{
-  opacity:.55;
-  cursor:not-allowed;
-  transform:none;
 }
 
 .chat-screen{
@@ -379,9 +322,7 @@ img{ max-width:100%; display:block; }
   color:var(--text-3);
 }
 
-.empty-state,
-.loading,
-.error-state{
+.empty-state, .loading, .error-state{
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -395,16 +336,8 @@ img{ max-width:100%; display:block; }
   font-size:.92rem;
   line-height:1.6;
 }
-.empty-state .emoji{
-  font-size:2.4rem;
-  margin-bottom:4px;
-}
-.empty-state b{
-  color:var(--white);
-  display:block;
-  margin-bottom:4px;
-  font-size:1rem;
-}
+.empty-state .emoji{ font-size:2.4rem; margin-bottom:4px; }
+.empty-state b{ color:var(--white); display:block; margin-bottom:4px; font-size:1rem; }
 .error-state{ color:#ff8b8b; }
 .spinner{
   width:28px; height:28px;
@@ -454,14 +387,8 @@ img{ max-width:100%; display:block; }
 .composer button:hover{
   background:var(--maroon-hi);
   transform:translateY(-1px) scale(1.03);
-  box-shadow:0 10px 24px var(--maroon-glow);
 }
-.composer button:disabled{
-  background:var(--border-2);
-  box-shadow:none;
-  cursor:not-allowed;
-  transform:none;
-}
+.composer button:disabled{ background:var(--border-2); box-shadow:none; cursor:not-allowed; }
 
 .chat-info{
   padding:8px 18px;
@@ -493,22 +420,6 @@ img{ max-width:100%; display:block; }
 <body>
 
 <div class="chat-shell">
-
-  <div id="setup-warning" class="setup-warning" hidden>
-    <div class="warn-icon">⚠</div>
-    <h2>Chat isn't set up yet</h2>
-    <p>
-      This chat needs a free <b>Firebase</b> project to store messages.
-      Follow the setup guide to activate it in about 10 minutes.
-    </p>
-    <ol>
-      <li>Enable <b>Anonymous</b> authentication in Firebase</li>
-      <li>Create a <b>Realtime Database</b></li>
-      <li>Apply the security rules from the setup guide</li>
-      <li>Reload this page</li>
-    </ol>
-    <a href="index.html" class="back-link">← Back to portfolio</a>
-  </div>
 
   <div id="welcome-screen" class="welcome" hidden>
     <div class="welcome-avatar">HB</div>
@@ -581,7 +492,7 @@ img{ max-width:100%; display:block; }
 
 <script type="module">
 /* ============================================================
-   YOUR FIREBASE CONFIG — already filled in
+   YOUR FIREBASE CONFIG
    ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyAr5abn7pqz-unltpCR3VnIwKb1s94V-1c",
@@ -598,7 +509,7 @@ const firebaseConfig = {
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, push, onChildAdded, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 
 /* ============================================================
@@ -613,7 +524,6 @@ let renderedIds = new Set();
 /* ============================================================
    DOM
    ============================================================ */
-const setupWarning  = document.getElementById('setup-warning');
 const welcomeScreen = document.getElementById('welcome-screen');
 const chatScreen    = document.getElementById('chat-screen');
 const identityForm  = document.getElementById('identity-form');
@@ -636,7 +546,8 @@ async function init(){
     auth = getAuth(app);
     db   = getDatabase(app);
 
-    await signInAnonymously(auth);
+    // 🔴 CRITICAL: This will fail if "Anonymous" is not enabled in Firebase Console
+    await signInAnonymously(auth); 
 
     const stored = localStorage.getItem('coolism_chat_user');
     if (stored){
@@ -650,14 +561,14 @@ async function init(){
     showWelcome();
   } catch (err){
     console.error('[chat] init error:', err);
-    setupWarning.hidden = false;
+    // If it fails, alert the user so they know why it's blank!
+    alert("Firebase Error: " + err.message + "\n\nPlease make sure Anonymous Authentication is enabled in your Firebase Console.");
   }
 }
 
 function showWelcome(){
   welcomeScreen.hidden = false;
   chatScreen.hidden = true;
-  setupWarning.hidden = true;
   inpName.focus();
 }
 
@@ -712,10 +623,10 @@ function loadMessages(){
   messagesEl.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
   renderedIds.clear();
 
+  // Removed orderByChild to prevent indexing errors in Firebase
   const messagesRef = ref(db, 'chats/' + currentUser.username + '/messages');
-  const q = query(messagesRef, orderByChild('createdAt'));
 
-  unsubscribeMessages = onChildAdded(q, (snapshot) => {
+  unsubscribeMessages = onChildAdded(messagesRef, (snapshot) => {
     const id = snapshot.key;
     if (renderedIds.has(id)) return;
     renderedIds.add(id);
@@ -778,7 +689,7 @@ messageForm.addEventListener('submit', async (e) => {
   } catch (err){
     console.error('[chat] send error:', err);
     messageInput.value = backup;
-    alert('Could not send your message. Please try again.');
+    alert('Could not send your message. Please check your database rules.');
   }
 
   messageInput.disabled = false;
@@ -844,10 +755,6 @@ function dayLabel(ms){
   });
 }
 
-
-/* ============================================================
-   BOOT
-   ============================================================ */
 init();
 </script>
 
