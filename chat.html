@@ -26,7 +26,7 @@
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
 html{ -webkit-text-size-adjust:100%; }
 
-/* 🔴 CRITICAL FIX: This forces the hidden attribute to work properly */
+/* Forces the hidden attribute to work properly */
 [hidden] { display: none !important; }
 
 body{
@@ -166,6 +166,7 @@ img{ max-width:100%; display:block; }
   transform:translateY(-1px);
   box-shadow:0 12px 28px var(--maroon-glow);
 }
+.btn-start:disabled { opacity: 0.7; cursor: not-allowed; }
 
 .chat-screen{
   display:flex;
@@ -425,21 +426,24 @@ img{ max-width:100%; display:block; }
     <div class="welcome-avatar">HB</div>
     <h1>Chat with <span class="grad">Haris</span></h1>
     <p class="sub">
-      Pick a display name and a username so I know who's writing.
-      No password, no sign-up — just type and go.
+      Enter your name, username, and a password to secure your chat.
     </p>
 
     <form id="identity-form" class="identity-form" novalidate>
       <div class="field">
         <label for="inp-name">Your display name</label>
         <input id="inp-name" name="name" type="text" placeholder="e.g. Jane Doe" required autocomplete="name" maxlength="40" />
-        <small>Shown in the chat so I know what to call you.</small>
       </div>
 
       <div class="field">
         <label for="inp-username">Your username</label>
         <input id="inp-username" name="username" type="text" placeholder="e.g. jane_doe" required autocomplete="username" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" />
-        <small>Your private chat ID. Use lowercase letters, numbers, _ or -.</small>
+      </div>
+
+      <div class="field">
+        <label for="inp-password">Your password</label>
+        <input id="inp-password" type="password" placeholder="Create or enter your password" required maxlength="30" />
+        <small>Protects your chat history from others.</small>
       </div>
 
       <button type="submit" class="btn-start" id="btn-start">
@@ -459,7 +463,7 @@ img{ max-width:100%; display:block; }
         </div>
       </div>
       <div class="chat-header-actions">
-        <button class="icon-btn" id="reset-btn" aria-label="Change identity" title="Change identity">
+        <button class="icon-btn" id="reset-btn" aria-label="Log out" title="Log out">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
       </div>
@@ -491,9 +495,10 @@ img{ max-width:100%; display:block; }
 </div>
 
 <script type="module">
-/* ============================================================
-   YOUR FIREBASE CONFIG
-   ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, push, onChildAdded, get, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyAr5abn7pqz-unltpCR3VnIwKb1s94V-1c",
   authDomain: "harisbashir-10506.firebaseapp.com",
@@ -504,26 +509,11 @@ const firebaseConfig = {
   appId: "1:758956803993:web:52c6306187b9eb9f4c3508"
 };
 
-/* ============================================================
-   IMPORTS
-   ============================================================ */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-
-/* ============================================================
-   STATE
-   ============================================================ */
 let app, auth, db;
 let currentUser = null;
 let unsubscribeMessages = null;
 let renderedIds = new Set();
 
-
-/* ============================================================
-   DOM
-   ============================================================ */
 const welcomeScreen = document.getElementById('welcome-screen');
 const chatScreen    = document.getElementById('chat-screen');
 const identityForm  = document.getElementById('identity-form');
@@ -535,18 +525,14 @@ const resetBtn      = document.getElementById('reset-btn');
 const whoamiEl      = document.getElementById('whoami');
 const inpName       = document.getElementById('inp-name');
 const inpUsername   = document.getElementById('inp-username');
+const inpPassword   = document.getElementById('inp-password');
 
-
-/* ============================================================
-   INIT
-   ============================================================ */
 async function init(){
   try {
     app  = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db   = getDatabase(app);
 
-    // 🔴 CRITICAL: This will fail if "Anonymous" is not enabled in Firebase Console
     await signInAnonymously(auth); 
 
     const stored = localStorage.getItem('coolism_chat_user');
@@ -561,7 +547,6 @@ async function init(){
     showWelcome();
   } catch (err){
     console.error('[chat] init error:', err);
-    // If it fails, alert the user so they know why it's blank!
     alert("Firebase Error: " + err.message + "\n\nPlease make sure Anonymous Authentication is enabled in your Firebase Console.");
   }
 }
@@ -580,17 +565,14 @@ function openChat(){
   setTimeout(() => messageInput.focus(), 100);
 }
 
-
-/* ============================================================
-   IDENTITY FORM
-   ============================================================ */
-identityForm.addEventListener('submit', (e) => {
+identityForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = inpName.value.trim();
   const username = inpUsername.value.trim().toLowerCase();
+  const password = inpPassword.value.trim();
 
-  if (!name || !username){
-    alert('Please fill in both fields.');
+  if (!name || !username || !password){
+    alert('Please fill in all three fields.');
     return;
   }
   if (!/^[a-z0-9_.\-]{2,30}$/.test(username)){
@@ -598,13 +580,42 @@ identityForm.addEventListener('submit', (e) => {
     return;
   }
 
-  currentUser = { username, name };
-  localStorage.setItem('coolism_chat_user', JSON.stringify(currentUser));
-  openChat();
+  const btnStart = document.getElementById('btn-start');
+  btnStart.disabled = true;
+  btnStart.textContent = "Checking...";
+
+  try {
+    // Check if password exists in Firebase
+    const authRef = ref(db, 'chats/' + username + '/auth');
+    const snapshot = await get(authRef);
+
+    if (snapshot.exists()) {
+      // User exists, verify password
+      if (snapshot.val() === password) {
+        currentUser = { username, name };
+        localStorage.setItem('coolism_chat_user', JSON.stringify(currentUser));
+        openChat();
+      } else {
+        alert('Incorrect password for this username.');
+      }
+    } else {
+      // New user, save password
+      await set(authRef, password);
+      currentUser = { username, name };
+      localStorage.setItem('coolism_chat_user', JSON.stringify(currentUser));
+      openChat();
+    }
+  } catch (err) {
+    console.error('[chat] auth error:', err);
+    alert('Error connecting to database.');
+  }
+
+  btnStart.disabled = false;
+  btnStart.innerHTML = `Start chatting <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 });
 
 resetBtn.addEventListener('click', () => {
-  if (!confirm('This will let you enter a different name / username. Continue?')) return;
+  if (!confirm('Are you sure you want to log out?')) return;
   localStorage.removeItem('coolism_chat_user');
   currentUser = null;
   if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
@@ -612,18 +623,14 @@ resetBtn.addEventListener('click', () => {
   messagesEl.innerHTML = '';
   inpName.value = '';
   inpUsername.value = '';
+  inpPassword.value = '';
   showWelcome();
 });
 
-
-/* ============================================================
-   LOAD + REALTIME
-   ============================================================ */
 function loadMessages(){
   messagesEl.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
   renderedIds.clear();
 
-  // Removed orderByChild to prevent indexing errors in Firebase
   const messagesRef = ref(db, 'chats/' + currentUser.username + '/messages');
 
   unsubscribeMessages = onChildAdded(messagesRef, (snapshot) => {
@@ -647,7 +654,7 @@ function loadMessages(){
     scrollToBottom(true);
   }, (err) => {
     console.error('[chat] listener error:', err);
-    messagesEl.innerHTML = '<div class="error-state">Could not load messages.<br><small>Check your Firebase rules and database URL.</small></div>';
+    messagesEl.innerHTML = '<div class="error-state">Could not load messages.<br><small>Check your Firebase rules.</small></div>';
   });
 
   setTimeout(() => {
@@ -664,10 +671,6 @@ function loadMessages(){
   }, 1200);
 }
 
-
-/* ============================================================
-   SEND MESSAGE
-   ============================================================ */
 messageForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
@@ -697,10 +700,6 @@ messageForm.addEventListener('submit', async (e) => {
   messageInput.focus();
 });
 
-
-/* ============================================================
-   RENDER HELPERS
-   ============================================================ */
 function buildBubble(m){
   const row = document.createElement('div');
   row.className = 'bubble-row ' + (m.isAdmin ? 'from-admin' : 'from-user');
