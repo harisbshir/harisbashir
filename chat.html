@@ -48,7 +48,6 @@ img{ max-width:100%; display:block; }
 
 :focus-visible{ outline:2px solid var(--maroon-hi); outline-offset:3px; border-radius:6px; }
 
-/* ============ SHELL ============ */
 .chat-shell{
   width:100%;
   max-width:520px;
@@ -66,7 +65,6 @@ img{ max-width:100%; display:block; }
   position:relative;
 }
 
-/* ============ SETUP WARNING ============ */
 .setup-warning{
   padding:36px 32px;
   display:flex;
@@ -123,7 +121,6 @@ img{ max-width:100%; display:block; }
 }
 .setup-warning .back-link:hover{ gap:10px; }
 
-/* ============ WELCOME ============ */
 .welcome{
   padding:40px 32px;
   display:flex;
@@ -227,7 +224,6 @@ img{ max-width:100%; display:block; }
   transform:none;
 }
 
-/* ============ CHAT SCREEN ============ */
 .chat-screen{
   display:flex;
   flex-direction:column;
@@ -304,7 +300,6 @@ img{ max-width:100%; display:block; }
   transform:translateY(-1px);
 }
 
-/* Messages */
 .messages{
   flex:1;
   min-height:0;
@@ -317,7 +312,6 @@ img{ max-width:100%; display:block; }
   scroll-behavior:smooth;
 }
 
-/* day divider */
 .day-divider{
   display:flex;
   align-items:center;
@@ -338,7 +332,6 @@ img{ max-width:100%; display:block; }
   background:var(--border);
 }
 
-/* bubble rows */
 .bubble-row{
   display:flex;
   width:100%;
@@ -386,7 +379,6 @@ img{ max-width:100%; display:block; }
   color:var(--text-3);
 }
 
-/* states */
 .empty-state,
 .loading,
 .error-state{
@@ -423,7 +415,6 @@ img{ max-width:100%; display:block; }
 }
 @keyframes spin{ to{ transform:rotate(360deg); } }
 
-/* composer */
 .composer{
   display:flex;
   gap:10px;
@@ -472,7 +463,6 @@ img{ max-width:100%; display:block; }
   transform:none;
 }
 
-/* chat info bar */
 .chat-info{
   padding:8px 18px;
   border-bottom:1px solid var(--border);
@@ -486,7 +476,6 @@ img{ max-width:100%; display:block; }
 }
 .chat-info b{ color:var(--text-2); font-weight:500; }
 
-/* responsive */
 @media (max-width:600px){
   body{ padding:0; }
   .chat-shell{
@@ -510,15 +499,13 @@ img{ max-width:100%; display:block; }
     <h2>Chat isn't set up yet</h2>
     <p>
       This chat needs a free <b>Firebase</b> project to store messages.
-      Follow the steps in the setup guide to activate it in about 10 minutes.
+      Follow the setup guide to activate it in about 10 minutes.
     </p>
     <ol>
-      <li>Create a free project at <code>console.firebase.google.com</code></li>
-      <li>Enable <b>Anonymous</b> authentication</li>
+      <li>Enable <b>Anonymous</b> authentication in Firebase</li>
       <li>Create a <b>Realtime Database</b></li>
-      <li>Paste the security rules from the setup guide</li>
-      <li>Copy your <code>firebaseConfig</code> into this file</li>
-      <li>Reload the page — chat goes live</li>
+      <li>Apply the security rules from the setup guide</li>
+      <li>Reload this page</li>
     </ol>
     <a href="index.html" class="back-link">← Back to portfolio</a>
   </div>
@@ -592,36 +579,34 @@ img{ max-width:100%; display:block; }
 
 </div>
 
-<!-- Firebase SDK v9 (modular) -->
 <script type="module">
 /* ============================================================
-   FIREBASE CONFIG — paste your project's config below.
-   Get it from: Firebase Console → Project Settings → Your apps
+   YOUR FIREBASE CONFIG — already filled in
    ============================================================ */
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAr5abn7pqz-unltpCR3VnIwKb1s94V-1c",
+  authDomain: "harisbashir-10506.firebaseapp.com",
+  databaseURL: "https://harisbashir-10506-default-rtdb.firebaseio.com",
+  projectId: "harisbashir-10506",
+  storageBucket: "harisbashir-10506.firebasestorage.app",
+  messagingSenderId: "758956803993",
+  appId: "1:758956803993:web:52c6306187b9eb9f4c3508"
 };
 
 /* ============================================================
    IMPORTS
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, push, onChildAdded, query, orderByChild, equalTo, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, push, onChildAdded, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 
 /* ============================================================
    STATE
    ============================================================ */
 let app, auth, db;
-let currentUser = null;           // { username, name }
-let unsubscribeMessages = null;   // detach listener on reset
+let currentUser = null;
+let unsubscribeMessages = null;
 let renderedIds = new Set();
 
 
@@ -645,30 +630,14 @@ const inpUsername   = document.getElementById('inp-username');
 /* ============================================================
    INIT
    ============================================================ */
-function isConfigured(){
-  return (
-    firebaseConfig.apiKey &&
-    firebaseConfig.apiKey !== 'YOUR_API_KEY' &&
-    firebaseConfig.databaseURL &&
-    firebaseConfig.databaseURL.includes('firebaseio.com')
-  );
-}
-
 async function init(){
-  if (!isConfigured()){
-    setupWarning.hidden = false;
-    return;
-  }
-
   try {
     app  = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db   = getDatabase(app);
 
-    // sign in anonymously (required for security rules)
     await signInAnonymously(auth);
 
-    // restore identity
     const stored = localStorage.getItem('coolism_chat_user');
     if (stored){
       const parsed = JSON.parse(stored);
@@ -704,7 +673,7 @@ function openChat(){
 /* ============================================================
    IDENTITY FORM
    ============================================================ */
-identityForm.addEventListener('submit', async (e) => {
+identityForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const name = inpName.value.trim();
   const username = inpUsername.value.trim().toLowerCase();
@@ -742,14 +711,10 @@ resetBtn.addEventListener('click', () => {
 function loadMessages(){
   messagesEl.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
   renderedIds.clear();
-  messagesEl.innerHTML = '';
 
   const messagesRef = ref(db, 'chats/' + currentUser.username + '/messages');
   const q = query(messagesRef, orderByChild('createdAt'));
 
-  let lastDay = null;
-
-  // onChildAdded fires for existing messages (once each) and then for new ones
   unsubscribeMessages = onChildAdded(q, (snapshot) => {
     const id = snapshot.key;
     if (renderedIds.has(id)) return;
@@ -758,7 +723,6 @@ function loadMessages(){
     const m = snapshot.val();
     if (!m) return;
 
-    // remove loading/empty state
     const empty = messagesEl.querySelector('.empty-state, .loading');
     if (empty) messagesEl.innerHTML = '';
 
@@ -766,7 +730,6 @@ function loadMessages(){
     const lastDivider = [...messagesEl.querySelectorAll('.day-divider')].pop();
     if (!lastDivider || lastDivider.textContent.trim() !== day){
       messagesEl.appendChild(dayDivider(day));
-      lastDay = day;
     }
 
     messagesEl.appendChild(buildBubble(m));
@@ -776,7 +739,6 @@ function loadMessages(){
     messagesEl.innerHTML = '<div class="error-state">Could not load messages.<br><small>Check your Firebase rules and database URL.</small></div>';
   });
 
-  // If no messages arrive within 1.2s, show empty state
   setTimeout(() => {
     if (renderedIds.size === 0 && messagesEl.querySelector('.loading')){
       messagesEl.innerHTML = `
@@ -836,7 +798,7 @@ function buildBubble(m){
   bubble.className = 'bubble';
 
   const text = document.createElement('span');
-  text.textContent = m.text; // XSS-safe
+  text.textContent = m.text;
   bubble.appendChild(text);
 
   const t = document.createElement('time');
