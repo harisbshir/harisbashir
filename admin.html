@@ -12,9 +12,10 @@
   body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
   .container { max-width: 800px; margin: 0 auto; }
   .chat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-  .user-title { color: var(--maroon); margin-bottom: 15px; font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .user-title { display: flex; justify-content: space-between; align-items: center; color: var(--maroon); margin-bottom: 15px; font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .user-title span { font-size: 0.8rem; color: var(--text-2); font-weight: normal; }
   .msg-wrapper { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; max-height: 400px; overflow-y: auto; padding-right: 10px; }
-  .msg { padding: 12px 16px; border-radius: 12px; max-width: 80%; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+  .msg { padding: 12px 16px; border-radius: 12px; max-width: 80%; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
   .msg.user { background: #220c16; align-self: flex-start; border-bottom-left-radius: 4px; }
   .msg.admin { background: var(--maroon); align-self: flex-end; border-bottom-right-radius: 4px; }
   .msg time { font-size: 0.7rem; opacity: 0.7; display: block; margin-top: 5px; }
@@ -27,20 +28,25 @@
   button:hover { background: #e02048; }
   button:disabled { background: #555; cursor: not-allowed; }
   
+  /* Login Screen */
   #login { margin-top: 100px; text-align: center; }
-  #login input { max-width: 300px; margin-bottom: 15px; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b0407; color: #fff; }
+  #login input { display: block; width: 100%; max-width: 300px; margin: 0 auto 15px auto; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b0407; color: #fff; font-family: inherit; }
+  #login input:focus { border-color: var(--maroon); outline: none; }
+  #login button { width: 100%; max-width: 300px; }
   h2 { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 25px; }
 </style>
 </head>
 <body>
 
+<!-- LOGIN SCREEN -->
 <div id="login">
   <h2>Admin Access</h2>
+  <input type="text" id="user" placeholder="Enter admin username" />
   <input type="password" id="pwd" placeholder="Enter admin password" />
-  <br>
   <button onclick="checkPwd()">Login</button>
 </div>
 
+<!-- DASHBOARD SCREEN -->
 <div id="dashboard" class="container" style="display:none;">
   <h2>Incoming Messages</h2>
   <div id="chats"><p>Loading messages...</p></div>
@@ -61,22 +67,29 @@ const firebaseConfig = {
   appId: "1:758956803993:web:52c6306187b9eb9f4c3508"
 };
 
-// CHANGE YOUR PASSWORD HERE
+/* ============================================================
+   CHANGE YOUR ADMIN LOGIN HERE
+   ============================================================ */
+const ADMIN_USERNAME = 'haris';
 const ADMIN_PASSWORD = 'haris123'; 
+// ============================================================
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
 function checkPwd() {
-  if (document.getElementById('pwd').value === ADMIN_PASSWORD) {
+  const userInput = document.getElementById('user').value.trim().toLowerCase();
+  const pwdInput = document.getElementById('pwd').value;
+
+  if (userInput === ADMIN_USERNAME && pwdInput === ADMIN_PASSWORD) {
     document.getElementById('login').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
     listenToAllChats();
   } else {
-    alert('Wrong password');
+    alert('Invalid username or password. Please try again.');
   }
 }
-window.checkPwd = checkPwd; // Make function accessible to HTML button
+window.checkPwd = checkPwd; 
 
 function listenToAllChats() {
   const chatsRef = ref(db, 'chats');
@@ -95,13 +108,19 @@ function listenToAllChats() {
     
     // Loop through each user
     for (const [username, userData] of Object.entries(data)) {
+      // If the user hasn't sent any messages yet, skip them
       if (!userData.messages) continue;
 
       // Convert messages object to array and sort by time
       const msgs = Object.values(userData.messages).sort((a, b) => a.createdAt - b.createdAt);
+      const lastMsgTime = new Date(msgs[msgs.length - 1].createdAt).toLocaleString();
+      const userName = msgs[0].name; // Get the display name from their first message
       
       html += `<div class="chat-box">
-        <div class="user-title">User: ${msgs[0].name} (@${username})</div>
+        <div class="user-title">
+          <div>User: ${userName} (@${username})</div>
+          <span>Last msg: ${lastMsgTime}</span>
+        </div>
         <div class="msg-wrapper">`;
       
       msgs.forEach(m => {
@@ -114,16 +133,17 @@ function listenToAllChats() {
 
       html += `</div>
         <div class="input-group">
-          <textarea id="reply-${username}" placeholder="Type reply to @${username}..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendReply('${username}', '${msgs[0].name}'); }"></textarea>
-          <button onclick="sendReply('${username}', '${msgs[0].name}')">Send</button>
+          <textarea id="reply-${username}" placeholder="Type reply to @${username}..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendReply('${username}', '${userName}'); }"></textarea>
+          <button onclick="sendReply('${username}', '${userName}')">Send</button>
         </div>
       </div>`;
     }
     
-    // Only update the UI if the user isn't currently typing to prevent interruption
+    // Only update the UI if you aren't currently typing a reply (prevents the input from losing focus)
     if (!document.activeElement.matches('textarea')) {
-      chatsEl.innerHTML = html;
-      // Scroll all chat boxes to bottom
+      chatsEl.innerHTML = html || '<p>No messages yet.</p>';
+      
+      // Scroll all chat boxes to the bottom so you always see the latest message
       document.querySelectorAll('.msg-wrapper').forEach(wrapper => {
         wrapper.scrollTop = wrapper.scrollHeight;
       });
@@ -142,20 +162,20 @@ async function sendReply(username, name) {
     const messagesRef = ref(db, 'chats/' + username + '/messages');
     await push(messagesRef, {
       text: text,
-      name: "Haris Bashir", // Your name
+      name: "Haris Bashir", // Your name that shows up on their screen
       isAdmin: true,
       createdAt: Date.now()
     });
     input.value = '';
   } catch (err) {
     console.error("Error sending:", err);
-    alert("Could not send message.");
+    alert("Could not send message. Check your database rules.");
   }
   
   input.disabled = false;
   input.focus();
 }
-window.sendReply = sendReply; // Make function accessible to HTML button
+window.sendReply = sendReply;
 </script>
 </body>
 </html>
