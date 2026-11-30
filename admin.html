@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Admin Messages</title>
+<title>Admin Dashboard — Messages</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -18,17 +18,15 @@
   --maroon-glow:rgba(163,21,46,.35);
   --white:#fff; --text:#ede0e6; --text-2:#a98a95; --text-3:#6e5260;
   --success:#4ade80;
-  --pill:999px;
   --ease:cubic-bezier(.22,1,.36,1);
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   background: var(--bg); color: var(--text);
-  font-family: 'Inter', system-ui, sans-serif;
-  height: 100vh; display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', system-ui, sans-serif; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
   background-image: radial-gradient(ellipse 800px 600px at 50% 0%, rgba(163,21,46,.16), transparent 60%);
-  overflow: hidden; /* Prevent body scroll */
+  overflow: hidden;
 }
 button, input, textarea { font: inherit; border: none; outline: none; background: none; color: inherit; }
 button { cursor: pointer; }
@@ -49,6 +47,7 @@ button { cursor: pointer; }
 .login-input {
   width: 100%; padding: 14px 18px; border-radius: 10px;
   background: var(--bg); border: 1px solid var(--border-2); color: var(--white);
+  transition: border-color 0.2s;
 }
 .login-input:focus { border-color: var(--maroon); }
 .login-btn {
@@ -60,70 +59,81 @@ button { cursor: pointer; }
 
 /* ============ MAIN APP ============ */
 #app-container {
-  display: none; /* Hidden until login */
-  width: 100%; max-width: 1100px; height: 90vh;
+  display: none; width: 100%; max-width: 1100px; height: 90vh;
   background: var(--surface); border: 1px solid var(--border-2);
-  border-radius: 20px; overflow: hidden;
-  box-shadow: 0 30px 80px rgba(0,0,0,.6);
-  display: flex;
+  border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  display: flex; position: relative;
 }
 
 /* --- SIDEBAR (User List) --- */
 .sidebar {
-  width: 350px; border-right: 1px solid var(--border); display: flex; flex-direction: column;
-  background: var(--bg-2); flex-shrink: 0; transition: transform .3s var(--ease);
+  width: 360px; border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  background: var(--bg-2); flex-shrink: 0; transition: transform .3s var(--ease); z-index: 2;
 }
 .sidebar-header {
   padding: 20px; border-bottom: 1px solid var(--border);
-  font-family: 'Sora'; font-size: 1.2rem; font-weight: 700; color: var(--white);
-  display: flex; align-items: center; gap: 10px;
+  display: flex; flex-direction: column; gap: 15px;
 }
+.sidebar-title { font-family: 'Sora'; font-size: 1.3rem; font-weight: 700; color: var(--white); display: flex; align-items: center; gap: 10px; }
+.search-bar {
+  width: 100%; padding: 10px 16px; border-radius: var(--pill, 999px);
+  background: var(--bg); border: 1px solid var(--border-2); color: var(--white);
+  font-size: 0.9rem;
+}
+.search-bar:focus { border-color: var(--maroon); }
+
 .user-list { flex: 1; overflow-y: auto; }
 .user-item {
   display: flex; align-items: center; gap: 14px; padding: 16px 20px;
   border-bottom: 1px solid var(--border); cursor: pointer; transition: background .2s;
+  position: relative;
 }
 .user-item:hover, .user-item.active { background: var(--surface-2); }
 .user-item.active { border-left: 3px solid var(--maroon-hi); }
 .avatar {
-  width: 46px; height: 46px; border-radius: 50%; background: var(--maroon-soft);
+  width: 48px; height: 48px; border-radius: 50%; background: var(--maroon-soft);
   border: 1px solid var(--border-2); color: var(--maroon-hi);
   display: grid; place-items: center; font-weight: 700; font-family: 'Sora'; flex-shrink: 0;
+  font-size: 1.1rem;
 }
 .user-info { flex: 1; min-width: 0; }
-.user-name { font-weight: 600; color: var(--white); font-size: 0.95rem; }
-.user-preview { font-size: 0.8rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.user-time { font-size: 0.7rem; color: var(--text-3); font-family: 'JetBrains Mono'; }
+.user-name { font-weight: 600; color: var(--white); font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; }
+.user-name .time { font-size: 0.7rem; color: var(--text-3); font-family: 'JetBrains Mono'; font-weight: 400; }
+.user-preview { font-size: 0.82rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+.unread-badge {
+  background: var(--maroon-hi); color: var(--white); font-size: 0.65rem; font-weight: 700;
+  padding: 2px 6px; border-radius: 10px; display: none;
+}
 
 /* --- CHAT AREA --- */
 .chat-area {
   flex: 1; display: flex; flex-direction: column; background: var(--bg);
-  position: relative; transition: transform .3s var(--ease);
+  position: relative; transition: transform .3s var(--ease); z-index: 1;
 }
 .chat-header {
-  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
   background: var(--surface); display: flex; align-items: center; gap: 14px;
 }
 .back-btn { display: none; color: var(--text-2); font-size: 1.5rem; margin-right: 5px; }
-.chat-header-info b { display: block; font-size: 1rem; color: var(--white); }
+.chat-header-info b { display: block; font-size: 1.05rem; color: var(--white); }
 .chat-header-info small { font-size: 0.8rem; color: var(--text-3); }
 
 .messages-container {
-  flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+  flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px;
   background-image: radial-gradient(circle at 50% 50%, rgba(163,21,46,.03) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: 24px 24px;
 }
 .empty-chat {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 100%; color: var(--text-3); text-align: center; gap: 10px;
+  height: 100%; color: var(--text-3); text-align: center; gap: 12px;
 }
-.empty-chat svg { width: 60px; height: 60px; stroke: var(--border-2); }
+.empty-chat svg { width: 64px; height: 64px; stroke: var(--border-2); }
 
 .bubble-row { display: flex; width: 100%; }
 .bubble-row.from-user { justify-content: flex-start; }
 .bubble-row.from-admin { justify-content: flex-end; }
 .bubble {
-  max-width: 75%; padding: 12px 16px; border-radius: 18px;
+  max-width: 70%; padding: 12px 18px; border-radius: 20px;
   font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
   animation: bubble-in .25s var(--ease);
 }
@@ -140,36 +150,31 @@ button { cursor: pointer; }
 .bubble time { display: block; margin-top: 6px; font-size: 0.7rem; opacity: 0.6; font-family: 'JetBrains Mono'; }
 
 .composer {
-  padding: 16px 20px; border-top: 1px solid var(--border); background: var(--surface);
-  display: flex; gap: 12px; align-items: center;
+  padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface);
+  display: flex; gap: 14px; align-items: flex-end;
 }
 .composer textarea {
   flex: 1; padding: 14px 20px; border-radius: 24px;
   background: var(--bg); border: 1px solid var(--border-2); color: var(--white);
-  resize: none; height: 48px; max-height: 120px; font-family: inherit;
+  resize: none; height: 50px; max-height: 120px; font-family: inherit; line-height: 1.5;
 }
 .composer textarea:focus { border-color: var(--maroon); }
 .composer button {
-  width: 48px; height: 48px; border-radius: 50%; background: var(--maroon);
+  width: 50px; height: 50px; border-radius: 50%; background: var(--maroon);
   color: var(--white); display: grid; place-items: center; flex-shrink: 0;
   transition: background .2s, transform .2s;
 }
 .composer button:hover { background: var(--maroon-hi); transform: scale(1.05); }
 
-/* --- SCROLLBAR --- */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; }
 
 /* ============ MOBILE RESPONSIVE ============ */
 @media (max-width: 768px) {
-  body { background: var(--bg); }
   #app-container { height: 100vh; border-radius: 0; border: none; }
   .sidebar { width: 100%; border-right: none; }
-  .chat-area {
-    position: absolute; inset: 0; z-index: 10;
-    transform: translateX(100%); /* Hide initially */
-  }
-  .chat-area.show { transform: translateX(0); } /* Slide in when user clicked */
+  .chat-area { position: absolute; inset: 0; transform: translateX(100%); }
+  .chat-area.show { transform: translateX(0); }
   .back-btn { display: block; }
 }
 </style>
@@ -180,9 +185,9 @@ button { cursor: pointer; }
 <div id="login-screen">
   <div class="login-box">
     <h1>Admin Access</h1>
-    <input type="text" id="login-user" class="login-input" placeholder="Username" />
+    <input type="text" id="login-user" class="login-input" placeholder="Admin Username" />
     <input type="password" id="login-pass" class="login-input" placeholder="Password" />
-    <button class="login-btn" onclick="handleLogin()">Log In</button>
+    <button class="login-btn" onclick="handleLogin()">Log In to Dashboard</button>
   </div>
 </div>
 
@@ -190,14 +195,16 @@ button { cursor: pointer; }
 <div id="app-container">
   
   <!-- LEFT SIDEBAR (User List) -->
-  <div class="sidebar">
+  <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      Messages
+      <div class="sidebar-title">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </div>
+      <input type="text" id="search-input" class="search-bar" placeholder="Search by name or @username..." oninput="filterUsers()" />
     </div>
     <div class="user-list" id="user-list">
-      <!-- Users will load here -->
-      <div style="padding: 20px; text-align: center; color: var(--text-3);">Loading...</div>
+      <div style="padding: 20px; text-align: center; color: var(--text-3);">Loading conversations...</div>
     </div>
   </div>
 
@@ -208,7 +215,7 @@ button { cursor: pointer; }
       <div class="avatar" id="active-avatar">?</div>
       <div class="chat-header-info">
         <b id="active-name">Select a user</b>
-        <small id="active-username">Click on a chat to view messages</small>
+        <small id="active-username">Click on a conversation to start chatting</small>
       </div>
     </div>
 
@@ -220,9 +227,9 @@ button { cursor: pointer; }
     </div>
 
     <div class="composer" id="composer" style="display: none;">
-      <textarea id="reply-input" placeholder="Reply to user..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendReply(); }"></textarea>
+      <textarea id="reply-input" placeholder="Type your reply here..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendReply(); }"></textarea>
       <button onclick="sendReply()">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
       </button>
     </div>
   </div>
@@ -255,7 +262,8 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
 let allChats = [];
-let activeUser = null;
+let activeUsername = null;
+let unreadCounts = {}; // Tracks unread messages per user
 
 // --- LOGIN LOGIC ---
 window.handleLogin = () => {
@@ -279,18 +287,33 @@ function listenToChats() {
     const data = snapshot.val();
     if (!data) return;
 
-    allChats = [];
+    let newChats = [];
     
-    // Process data into an array
     for (const [username, userData] of Object.entries(data)) {
-      if (!userData.messages) continue; // Skip if no messages
+      // Skip the user if they haven't sent any messages yet
+      if (!userData.messages) continue; 
 
       const msgs = Object.values(userData.messages).sort((a, b) => a.createdAt - b.createdAt);
       const latestMsg = msgs[msgs.length - 1];
       
-      allChats.push({
+      // Get name from profile, or fallback to first message name
+      const displayName = (userData.profile && userData.profile.name) 
+        ? userData.profile.name 
+        : msgs[0].name;
+
+      // Check for unread messages (only if we aren't currently looking at this chat)
+      if (activeUsername !== username && !latestMsg.isAdmin) {
+        // If the latest message is from the user, and it's new, increment unread
+        if (!unreadCounts[username]) unreadCounts[username] = 0;
+        // Only increment if this message wasn't just added (simple check)
+        if (!newChats.find(c => c.username === username)) {
+           unreadCounts[username]++;
+        }
+      }
+
+      newChats.push({
         username: username,
-        name: msgs[0].name,
+        name: displayName,
         latestMsg: latestMsg.text,
         latestTime: latestMsg.createdAt,
         messages: msgs
@@ -298,16 +321,16 @@ function listenToChats() {
     }
 
     // Sort users by most recent message
-    allChats.sort((a, b) => b.latestTime - a.latestTime);
+    newChats.sort((a, b) => b.latestTime - a.latestTime);
+    allChats = newChats;
 
     renderSidebar();
     
     // If a chat is currently open, update its messages in real-time
-    if (activeUser) {
-      const updatedUser = allChats.find(u => u.username === activeUser.username);
+    if (activeUsername) {
+      const updatedUser = allChats.find(u => u.username === activeUsername);
       if (updatedUser) {
-        activeUser = updatedUser;
-        renderMessages();
+        renderMessages(updatedUser.messages);
       }
     }
   });
@@ -316,29 +339,50 @@ function listenToChats() {
 // --- SIDEBAR RENDER ---
 function renderSidebar() {
   const listEl = document.getElementById('user-list');
+  const searchVal = document.getElementById('search-input').value.toLowerCase();
   
   if (allChats.length === 0) {
     listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-3);">No messages yet.</div>';
     return;
   }
 
-  listEl.innerHTML = allChats.map(chat => {
+  // Filter by search
+  const filteredChats = allChats.filter(chat => 
+    chat.name.toLowerCase().includes(searchVal) || 
+    chat.username.toLowerCase().includes(searchVal)
+  );
+
+  if (filteredChats.length === 0) {
+    listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-3);">No users found.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filteredChats.map(chat => {
     const initials = chat.name.substring(0, 2).toUpperCase();
     const timeStr = new Date(chat.latestTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const isActive = activeUser && activeUser.username === chat.username ? 'active' : '';
+    const isActive = activeUsername === chat.username ? 'active' : '';
     
     // Truncate preview text
     let preview = chat.latestMsg;
     if (preview.length > 30) preview = preview.substring(0, 30) + '...';
 
+    // Unread badge logic
+    const unread = unreadCounts[chat.username] || 0;
+    const badgeDisplay = unread > 0 ? 'inline-block' : 'none';
+
     return `
       <div class="user-item ${isActive}" onclick="openChat('${chat.username}')">
         <div class="avatar">${initials}</div>
         <div class="user-info">
-          <div class="user-name">${chat.name}</div>
-          <div class="user-preview">${preview}</div>
+          <div class="user-name">
+            <span>${chat.name}</span>
+            <span class="time">${timeStr}</span>
+          </div>
+          <div class="user-preview">
+            <span>${preview}</span>
+            <span class="unread-badge" style="display: ${badgeDisplay}">${unread}</span>
+          </div>
         </div>
-        <div class="user-time">${timeStr}</div>
       </div>
     `;
   }).join('');
@@ -346,13 +390,16 @@ function renderSidebar() {
 
 // --- OPEN CHAT ---
 window.openChat = (username) => {
-  activeUser = allChats.find(u => u.username === username);
-  if (!activeUser) return;
+  activeUsername = username;
+  unreadCounts[username] = 0; // Clear unread count for this user
+  
+  const user = allChats.find(u => u.username === username);
+  if (!user) return;
 
   // Update Header
-  document.getElementById('active-avatar').textContent = activeUser.name.substring(0, 2).toUpperCase();
-  document.getElementById('active-name').textContent = activeUser.name;
-  document.getElementById('active-username').textContent = '@' + activeUser.username;
+  document.getElementById('active-avatar').textContent = user.name.substring(0, 2).toUpperCase();
+  document.getElementById('active-name').textContent = user.name;
+  document.getElementById('active-username').textContent = '@' + user.username;
   
   // Show Composer
   document.getElementById('composer').style.display = 'flex';
@@ -360,74 +407,95 @@ window.openChat = (username) => {
   // Update Mobile View
   document.getElementById('chat-area').classList.add('show');
 
-  // Highlight in Sidebar
+  // Highlight in Sidebar & clear badge
   renderSidebar();
 
   // Render Messages
-  renderMessages();
+  renderMessages(user.messages);
+  
+  // Focus input
+  document.getElementById('reply-input').focus();
 };
 
 // --- CLOSE CHAT (Mobile) ---
 window.closeChat = () => {
   document.getElementById('chat-area').classList.remove('show');
-  activeUser = null;
-  renderSidebar(); // Remove active highlight
+  activeUsername = null;
+  renderSidebar();
 };
 
 // --- RENDER MESSAGES ---
-function renderMessages() {
+function renderMessages(messages) {
   const container = document.getElementById('messages-container');
   
-  if (!activeUser) {
-    container.innerHTML = `
-      <div class="empty-chat" id="empty-chat">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <p>Select a conversation from the left</p>
-      </div>`;
-    return;
+  // Check if user is already scrolled to the bottom
+  const isScrolledToBottom = container.scrollHeight - container.clientHeight <= container.scrollTop + 100;
+
+  // Don't re-render if we are currently typing (to prevent losing focus/cursor)
+  if (document.activeElement === document.getElementById('reply-input') && container.innerHTML !== '') {
+      // Just append new messages instead of full re-render for better performance
+      const currentMsgCount = container.querySelectorAll('.bubble-row').length;
+      if (messages.length > currentMsgCount) {
+          const newMsgs = messages.slice(currentMsgCount);
+          newMsgs.forEach(m => {
+              container.insertAdjacentHTML('beforeend', createBubbleHTML(m));
+          });
+          if (isScrolledToBottom) {
+            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+          }
+      }
+      return;
   }
 
-  let html = activeUser.messages.map(m => {
-    const isAdmin = m.isAdmin;
-    const time = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    return `
-      <div class="bubble-row ${isAdmin ? 'from-admin' : 'from-user'}">
-        <div class="bubble">
-          ${m.text}
-          <time>${time}</time>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = html;
+  // Full render
+  container.innerHTML = messages.map(m => createBubbleHTML(m)).join('');
 
   // Scroll to bottom
-  requestAnimationFrame(() => {
-    container.scrollTop = container.scrollHeight;
-  });
+  if (isScrolledToBottom || container.innerHTML.includes('bubble-row')) {
+    requestAnimationFrame(() => {
+      container.scrollTop = container.scrollHeight;
+    });
+  }
 }
+
+function createBubbleHTML(m) {
+  const isAdmin = m.isAdmin;
+  const time = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `
+    <div class="bubble-row ${isAdmin ? 'from-admin' : 'from-user'}">
+      <div class="bubble">
+        ${m.text}
+        <time>${time}</time>
+      </div>
+    </div>
+  `;
+}
+
+// --- SEARCH FILTER ---
+window.filterUsers = () => {
+  renderSidebar();
+};
 
 // --- SEND REPLY ---
 window.sendReply = async () => {
   const input = document.getElementById('reply-input');
   const text = input.value.trim();
-  if (!text || !activeUser) return;
+  if (!text || !activeUsername) return;
 
   input.disabled = true;
   input.value = '';
 
   try {
-    const messagesRef = ref(db, 'chats/' + activeUser.username + '/messages');
+    const messagesRef = ref(db, 'chats/' + activeUsername + '/messages');
     await push(messagesRef, {
       text: text,
-      name: "Haris Bashir",
+      name: "Haris Bashir", // Your name that shows on their screen
       isAdmin: true,
       createdAt: Date.now()
     });
   } catch (err) {
     console.error("Error sending:", err);
-    alert("Could not send message.");
+    alert("Could not send message. Check Firebase rules.");
     input.value = text; // Restore text on failure
   }
 
