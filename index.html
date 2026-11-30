@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Haris Bashir — Data Scientist & Web Developer</title>
-<meta name="description" content="Haris Bashir — Data Scientist and Web Developer. I build data analysis and web apps — including Coolism, a live clothing store." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,12 +22,25 @@
   --r-sm:10px; --r:16px; --r-lg:22px; --pill:999px;
   --max:1160px; --ease:cubic-bezier(.22,1,.36,1);
 }
+
+/* LIGHT THEME OVERRIDES */
+[data-theme="light"] {
+  --bg: #fdfbfb; --bg-2: #f4eeee;
+  --surface: #ffffff; --surface-2: #f9f6f6;
+  --border: #e6d5d9; --border-2: #d4bfc4;
+  --text: #3a2228; --text-2: #6e5260; --text-3: #9c858e;
+  --white: #0b0407; 
+  --maroon-soft: rgba(163,21,46,.08);
+  --maroon-glow: rgba(163,21,46,.15);
+}
+
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
 html{ scroll-behavior:smooth; scroll-padding-top:88px; -webkit-text-size-adjust:100%; }
 body{
   background:var(--bg); color:var(--text);
   font-family:'Inter',system-ui,sans-serif; font-size:16px; line-height:1.65;
   overflow-x:hidden; -webkit-font-smoothing:antialiased; position:relative;
+  transition: background-color 0.4s, color 0.4s;
 }
 body::before{
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -36,17 +48,27 @@ body::before{
     radial-gradient(ellipse 900px 600px at 50% 0%, rgba(163,21,46,.22), transparent 65%),
     radial-gradient(ellipse 700px 500px at 15% 70%, rgba(163,21,46,.10), transparent 60%),
     radial-gradient(ellipse 700px 500px at 85% 70%, rgba(163,21,46,.10), transparent 60%);
+  transition: opacity 0.4s;
 }
+[data-theme="light"] body::before { opacity: 0.3; }
 main,header,footer{ position:relative; z-index:1; }
 h1,h2,h3,h4{ font-family:'Sora',sans-serif; font-weight:700; line-height:1.08; letter-spacing:-.03em; }
 a{ color:inherit; text-decoration:none; }
 button{ font:inherit; cursor:pointer; border:none; background:none; color:inherit; }
 img{ max-width:100%; display:block; }
 ::selection{ background:var(--maroon); color:var(--white); }
-::-webkit-scrollbar{ width:10px; }
-::-webkit-scrollbar-track{ background:var(--bg-2); }
-::-webkit-scrollbar-thumb{ background:var(--border-2); border-radius:99px; border:2px solid var(--bg-2); }
-:focus-visible{ outline:2px solid var(--maroon-hi); outline-offset:3px; border-radius:6px; }
+
+/* ============ ANIMATIONS ============ */
+.anim-up { opacity: 0; transform: translateY(50px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.anim-down { opacity: 0; transform: translateY(-50px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.anim-left { opacity: 0; transform: translateX(-50px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.anim-right { opacity: 0; transform: translateX(50px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.anim-fade { opacity: 0; transition: opacity 1s var(--ease); }
+.in-view { opacity: 1; transform: translate(0); }
+
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
 
 .scroll-progress{ position:fixed; top:0; left:0; height:2px; width:0; background:linear-gradient(90deg, var(--maroon), var(--maroon-hi)); z-index:101; transition:width .08s linear; box-shadow:0 0 12px var(--maroon-glow); }
 .wrap{ width:100%; max-width:var(--max); margin-inline:auto; padding-inline:24px; }
@@ -59,14 +81,16 @@ section{ padding:140px 0; position:relative; }
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
   transition:transform .2s var(--ease), background .25s, border-color .25s, box-shadow .25s, color .25s;
 }
+.btn:active { transform: scale(0.96) !important; } /* Click animation */
 .btn svg{ flex:none; transition:transform .25s var(--ease); }
 .btn:hover svg{ transform:translateX(2px); }
 .btn:hover{ transform:translateY(-1px); }
-.btn-primary{ background:var(--white); color:#0b0407; font-weight:700; }
-.btn-primary:hover{ background:var(--maroon); color:var(--white); box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 12px 28px var(--maroon-glow); }
+.btn-primary{ background:var(--white); color:var(--bg); font-weight:700; }
+.btn-primary:hover{ background:var(--maroon); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 12px 28px var(--maroon-glow); }
 
 .nav{ position:fixed; inset:0 0 auto 0; z-index:100; transition:background .35s var(--ease), border-color .35s, backdrop-filter .35s; border-bottom:1px solid transparent; }
 .nav.scrolled{ background:rgba(11,4,7,.85); backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%); border-bottom-color:var(--border); }
+[data-theme="light"] .nav.scrolled { background: rgba(253,251,251,.85); }
 .nav-inner{ max-width:var(--max); margin-inline:auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .brand{ display:flex; align-items:center; gap:11px; font-family:'Sora',sans-serif; font-weight:700; font-size:1.02rem; letter-spacing:-.01em; flex:none; }
 .brand-mark{ width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface); border:1px solid var(--border-2); flex:none; transition:border-color .25s, box-shadow .25s, transform .25s var(--ease); }
@@ -76,8 +100,12 @@ section{ padding:140px 0; position:relative; }
 .nav-links{ display:flex; align-items:center; gap:4px; }
 .nav-links a{ padding:9px 16px; border-radius:var(--pill); font-size:.9rem; font-weight:500; color:var(--text-2); transition:color .2s, background .2s; }
 .nav-links a:hover{ color:var(--white); background:var(--surface); }
-.nav-cta{ display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:var(--pill); background:var(--white); color:#0b0407; font-size:.86rem; font-weight:700; white-space:nowrap; box-shadow:inset 0 1px 0 rgba(255,255,255,.3); transition:transform .2s var(--ease), background .25s, color .25s, box-shadow .25s; }
-.nav-cta:hover{ background:var(--maroon); color:var(--white); transform:translateY(-1px); box-shadow:0 8px 20px var(--maroon-glow); }
+.nav-cta{ display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:var(--pill); background:var(--white); color:var(--bg); font-size:.86rem; font-weight:700; white-space:nowrap; box-shadow:inset 0 1px 0 rgba(255,255,255,.3); transition:transform .2s var(--ease), background .25s, color .25s, box-shadow .25s; }
+.nav-cta:hover{ background:var(--maroon); color:#fff; transform:translateY(-1px); box-shadow:0 8px 20px var(--maroon-glow); }
+
+/* THEME TOGGLE BTN */
+.theme-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface); color: var(--text-2); display: grid; place-items: center; cursor: pointer; margin-left: 8px; transition: all 0.3s var(--ease); }
+.theme-btn:hover { color: var(--white); border-color: var(--maroon); transform: rotate(15deg) scale(1.05); }
 
 .burger{ display:none; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-2); background:var(--surface); position:relative; flex:none; }
 .burger span{ position:absolute; left:12px; right:12px; height:2px; border-radius:2px; background:var(--text); transition:transform .3s var(--ease), opacity .2s; }
@@ -100,7 +128,7 @@ section{ padding:140px 0; position:relative; }
 .hero-role{ font-size:clamp(1.2rem, 2.6vw, 1.55rem); font-weight:600; color:var(--text); margin-bottom:24px; letter-spacing:-.01em; }
 .hero-role .sep{ color:var(--maroon-hi); margin:0 14px; font-weight:400; }
 .hero-lead{ font-size:1.1rem; color:var(--text-2); max-width:640px; margin:0 auto 44px; line-height:1.65; }
-.hero-lead strong{ color:var(--white); font-weight:600; }
+.hero-lead strong{ color:var(--text); font-weight:600; }
 
 .roles-section{ padding-top:20px; padding-bottom:100px; }
 .role-cards{ display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:960px; margin:0 auto; }
@@ -109,8 +137,8 @@ section{ padding:140px 0; position:relative; }
 .role-card:hover{ transform:translateY(-6px); border-color:var(--maroon); box-shadow:0 24px 50px rgba(0,0,0,.5); }
 .role-card:hover::before{ opacity:1; }
 .role-icon{ display:grid; place-items:center; width:54px; height:54px; border-radius:14px; background:var(--maroon-soft); color:var(--maroon-hi); margin-bottom:22px; transition:background .3s, color .3s, transform .3s; }
-.role-card:hover .role-icon{ background:var(--maroon); color:var(--white); transform:scale(1.05); }
-.role-card h3{ font-size:1.5rem; color:var(--white); margin-bottom:12px; }
+.role-card:hover .role-icon{ background:var(--maroon); color:#fff; transform:scale(1.05); }
+.role-card h3{ font-size:1.5rem; color:var(--text); margin-bottom:12px; }
 .role-card p{ font-size:.94rem; color:var(--text-2); line-height:1.6; margin-bottom:28px; flex:1; }
 .role-card .btn{ width:100%; }
 
@@ -122,7 +150,7 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
 @media (max-width:820px){
   .nav-cta{ display:none; }
   .burger{ display:block; }
-  .nav-links{ position:fixed; inset:74px 16px auto 16px; flex-direction:column; align-items:stretch; gap:4px; padding:14px; border-radius:var(--r); border:1px solid var(--border-2); background:rgba(18,6,11,.98); backdrop-filter:blur(20px); box-shadow:0 24px 50px rgba(0,0,0,.6); opacity:0; transform:translateY(-10px); pointer-events:none; transition:opacity .28s var(--ease), transform .28s var(--ease); }
+  .nav-links{ position:fixed; inset:74px 16px auto 16px; flex-direction:column; align-items:stretch; gap:4px; padding:14px; border-radius:var(--r); border:1px solid var(--border-2); background:var(--surface); box-shadow:0 24px 50px rgba(0,0,0,.6); opacity:0; transform:translateY(-10px); pointer-events:none; transition:opacity .28s var(--ease), transform .28s var(--ease); }
   .nav-links.open{ opacity:1; transform:none; pointer-events:auto; }
   .nav-links a{ padding:14px 18px; font-size:1rem; }
   .role-cards{ grid-template-columns:1fr; }
@@ -137,7 +165,7 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
 
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a href="index.html" class="brand">
+    <a href="index.html" class="brand anim-down">
       <span class="brand-mark"><img src="pic.jpg" alt="Haris Bashir" /></span>
       <span>Haris Bashir</span>
     </a>
@@ -146,11 +174,16 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
       <a href="index.html">Home</a>
       <a href="data-scientist.html">Data Scientist</a>
       <a href="web-developer.html">Web Developer</a>
-      <a href="chat.html">Live Chat</a> <!-- Added Chat Link -->
       <a href="#contact">Contact</a>
     </nav>
 
-    <a href="chat.html" class="nav-cta">Let's Chat</a>
+    <div style="display:flex; align-items:center; gap:10px;" class="anim-down">
+      <a href="#contact" class="nav-cta">Hire Me</a>
+      <!-- THEME TOGGLE -->
+      <button class="theme-btn" id="theme-toggle" aria-label="Toggle Theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
 
     <button class="burger" id="burger" aria-label="Open menu">
       <span></span><span></span><span></span>
@@ -162,13 +195,13 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
   <section class="hero" id="home">
     <div class="wrap">
       <div class="hero-inner">
-        <div class="hero-dp"><img src="pic.jpg" alt="Haris Bashir" /></div>
-        <div style="margin-bottom:24px;">
+        <div class="hero-dp anim-fade"><img src="pic.jpg" alt="Haris Bashir" /></div>
+        <div style="margin-bottom:24px;" class="anim-up delay-1">
           <span class="hero-badge"><span class="dot"></span> Available for freelance & full-time</span>
         </div>
-        <h1>Hi, I'm <span class="grad">Haris Bashir</span></h1>
-        <p class="hero-role">Data Scientist <span class="sep">|</span> Web Developer</p>
-        <p class="hero-lead">
+        <h1 class="anim-up delay-2">Hi, I'm <span class="grad">Haris Bashir</span></h1>
+        <p class="hero-role anim-up delay-2">Data Scientist <span class="sep">|</span> Web Developer</p>
+        <p class="hero-lead anim-up delay-3">
           I turn messy data into clear decisions and build the web apps that put those insights in front of real users.
         </p>
       </div>
@@ -179,7 +212,7 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
     <div class="wrap">
       <div class="role-cards">
         
-        <div class="role-card">
+        <div class="role-card anim-left delay-1">
           <div class="role-icon">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
           </div>
@@ -188,7 +221,7 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
           <a href="data-scientist.html" class="btn btn-primary">View Data Work</a>
         </div>
 
-        <div class="role-card">
+        <div class="role-card anim-right delay-2">
           <div class="role-icon">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </div>
@@ -203,7 +236,7 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
 </main>
 
 <footer>
-  <div class="wrap foot-inner">
+  <div class="wrap foot-inner anim-fade">
     <div class="foot-brand">
       <img src="pic.jpg" alt="" />
       <span>© <span id="year"></span> Haris Bashir</span>
@@ -212,6 +245,30 @@ footer{ border-top:1px solid var(--border); background:var(--bg-2); padding:36px
 </footer>
 
 <script>
+/* ==== THEME TOGGLE LOGIC ==== */
+const themeBtn = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
+const currentTheme = localStorage.getItem('theme') || 'dark';
+
+document.documentElement.setAttribute('data-theme', currentTheme);
+
+function updateIcon(theme) {
+  if (theme === 'light') {
+    themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
+  } else {
+    themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  }
+}
+updateIcon(currentTheme);
+
+themeBtn.addEventListener('click', () => {
+  const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+  updateIcon(newTheme);
+});
+
+/* ==== NAV & SCROLL BAR ==== */
 const nav = document.getElementById('nav');
 const burger = document.getElementById('burger');
 const navLinks = document.getElementById('navLinks');
@@ -228,23 +285,22 @@ burger.addEventListener('click', () => {
   burger.classList.toggle('open', open);
 });
 
+/* ==== SCROLL ANIMATIONS (INTERSECTION OBSERVER) ==== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in-view');
+      observer.unobserve(entry.target); // Stop observing once animated
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.anim-up, .anim-down, .anim-left, .anim-right, .anim-fade').forEach(el => {
+  observer.observe(el);
+});
+
 document.getElementById('year').textContent = new Date().getFullYear();
 </script>
+
 </body>
 </html>
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6b0c3fb57a11e467e28ed386/1k8jtho9r';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-})();
-</script>
-<!--End of Tawk.to Script-->
-
-
-
