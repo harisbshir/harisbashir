@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin Chat Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0407; --surface: #1a0810; --border: #4a1a2a; 
+    --maroon: #c81c3c; --text: #ede0e6; --text-2: #a98a95;
+  }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+  .container { max-width: 800px; margin: 0 auto; }
+  .chat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .user-title { color: var(--maroon); margin-bottom: 15px; font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .msg-wrapper { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; max-height: 400px; overflow-y: auto; padding-right: 10px; }
+  .msg { padding: 12px 16px; border-radius: 12px; max-width: 80%; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+  .msg.user { background: #220c16; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.admin { background: var(--maroon); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg time { font-size: 0.7rem; opacity: 0.7; display: block; margin-top: 5px; }
+  
+  /* Input Area */
+  .input-group { display: flex; gap: 10px; margin-top: 15px; align-items: flex-end; }
+  textarea { flex: 1; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border); background: #0b0407; color: #fff; outline: none; resize: none; height: 46px; max-height: 120px; font-family: inherit; }
+  textarea:focus { border-color: var(--maroon); }
+  button { padding: 12px 24px; background: var(--maroon); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.2s; height: 46px; }
+  button:hover { background: #e02048; }
+  button:disabled { background: #555; cursor: not-allowed; }
+  
+  #login { margin-top: 100px; text-align: center; }
+  #login input { max-width: 300px; margin-bottom: 15px; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b0407; color: #fff; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 25px; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2>Admin Access</h2>
+  <input type="password" id="pwd" placeholder="Enter admin password" />
+  <br>
+  <button onclick="checkPwd()">Login</button>
+</div>
+
+<div id="dashboard" class="container" style="display:none;">
+  <h2>Incoming Messages</h2>
+  <div id="chats"><p>Loading messages...</p></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// YOUR FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyAr5abn7pqz-unltpCR3VnIwKb1s94V-1c",
+  authDomain: "harisbashir-10506.firebaseapp.com",
+  databaseURL: "https://harisbashir-10506-default-rtdb.firebaseio.com",
+  projectId: "harisbashir-10506",
+  storageBucket: "harisbashir-10506.firebasestorage.app",
+  messagingSenderId: "758956803993",
+  appId: "1:758956803993:web:52c6306187b9eb9f4c3508"
+};
+
+// CHANGE YOUR PASSWORD HERE
+const ADMIN_PASSWORD = 'haris123'; 
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+function checkPwd() {
+  if (document.getElementById('pwd').value === ADMIN_PASSWORD) {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    listenToAllChats();
+  } else {
+    alert('Wrong password');
+  }
+}
+window.checkPwd = checkPwd; // Make function accessible to HTML button
+
+function listenToAllChats() {
+  const chatsRef = ref(db, 'chats');
+  
+  // Listen to the entire chats node in real-time
+  onValue(chatsRef, (snapshot) => {
+    const data = snapshot.val();
+    const chatsEl = document.getElementById('chats');
+    
+    if (!data) {
+      chatsEl.innerHTML = '<p>No messages yet.</p>';
+      return;
+    }
+
+    let html = '';
+    
+    // Loop through each user
+    for (const [username, userData] of Object.entries(data)) {
+      if (!userData.messages) continue;
+
+      // Convert messages object to array and sort by time
+      const msgs = Object.values(userData.messages).sort((a, b) => a.createdAt - b.createdAt);
+      
+      html += `<div class="chat-box">
+        <div class="user-title">User: ${msgs[0].name} (@${username})</div>
+        <div class="msg-wrapper">`;
+      
+      msgs.forEach(m => {
+        const time = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        html += `<div class="msg ${m.isAdmin ? 'admin' : 'user'}">
+          ${m.text}
+          <time>${time}</time>
+        </div>`;
+      });
+
+      html += `</div>
+        <div class="input-group">
+          <textarea id="reply-${username}" placeholder="Type reply to @${username}..." onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendReply('${username}', '${msgs[0].name}'); }"></textarea>
+          <button onclick="sendReply('${username}', '${msgs[0].name}')">Send</button>
+        </div>
+      </div>`;
+    }
+    
+    // Only update the UI if the user isn't currently typing to prevent interruption
+    if (!document.activeElement.matches('textarea')) {
+      chatsEl.innerHTML = html;
+      // Scroll all chat boxes to bottom
+      document.querySelectorAll('.msg-wrapper').forEach(wrapper => {
+        wrapper.scrollTop = wrapper.scrollHeight;
+      });
+    }
+  });
+}
+
+async function sendReply(username, name) {
+  const input = document.getElementById(`reply-${username}`);
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.disabled = true;
+  
+  try {
+    const messagesRef = ref(db, 'chats/' + username + '/messages');
+    await push(messagesRef, {
+      text: text,
+      name: "Haris Bashir", // Your name
+      isAdmin: true,
+      createdAt: Date.now()
+    });
+    input.value = '';
+  } catch (err) {
+    console.error("Error sending:", err);
+    alert("Could not send message.");
+  }
+  
+  input.disabled = false;
+  input.focus();
+}
+window.sendReply = sendReply; // Make function accessible to HTML button
+</script>
+</body>
+</html>
